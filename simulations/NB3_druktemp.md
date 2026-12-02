@@ -1,3 +1,19 @@
+---
+jupyter:
+  jupytext:
+    cell_metadata_filter: tags,-all
+    custom_cell_magics: kql
+    text_representation:
+      extension: .md
+      format_name: markdown
+      format_version: '1.3'
+      jupytext_version: 1.11.2
+  kernelspec:
+    display_name: Python 3
+    language: python
+    name: python3
+---
+
 # NB 3: Druk, temperatuur en energie
 
 ```{warning}
@@ -223,7 +239,11 @@ Schrijf een functie die de temperatuur van het gas in onze simulatie bepaalt:
 ```python tags=["NB3_tempfun"]
 def temperature(particles) -> float:
     temp = 0.0 
-    ### YOUR CODE HERE ###
+    k= 1.380649e-23
+    f= 2
+    total_ekin = sum(p.kin_energy for p in particles)
+    avg_ekin = total_ekin/len(particles)
+    temp += (2*avg_ekin)/(f*k)
     return temp
 ```
 
@@ -235,7 +255,7 @@ Gebruik deze functie om een simulatie te maken waarin je de temperatuur als func
 ```
 <!-- #endregion -->
 
-```python tags=["NB3_check_const_temp"]
+```python
 # ruimte voor uitwerking
 
 particles = []
@@ -245,14 +265,13 @@ times = np.linspace(1, 100, 100)
 create_particles(particles)
 for i in range(100):
     take_time_step(particles)
-    # vastleggen van temperatuur per tijdstap
-    ### YOUR CODE HERE ###
+    temperatures[i]= temperature(particles)
 
 plt.figure()
 plt.xlabel('Time')
 plt.ylabel('Temperature')
 # plotten van tijd tegen temperatuur
-### YOUR CODE HERE ###
+plt.plot(times,temperatures)
 plt.show()
 ```
 
@@ -342,13 +361,16 @@ Wat zou je als verklaring hiervoor geven?
 
 <!-- #endregion -->
 
-```python tags=["NB3_plot_pres"]
+```python
 particles = []
 pressures = np.zeros(100, dtype=float)
 times = np.linspace(1, 100, 100)
 
-### YOUR CODE HERE ###
-
+create_particles(particles)
+for i in range(100):
+    take_time_step(particles)
+    pressures[i]= pressure
+    
 plt.figure()
 plt.xlabel('Time [step]')
 plt.ylabel('Pressure [a.u.]')
@@ -368,7 +390,7 @@ Om deze grafiek meer constant te maken kunnen we het aantal deeltjes sterk verho
 
 ```{exercise}
 :label: ex-druktemp-5
-Probeer bovenstaande simulatie uit te voeren met 400 deeltjes, vergeet niet je volume ook aan te passen (wat zou anders het gevolg zijn).
+Probeer bovenstaande simulatie uit te voeren met 400 deeltjes, vergeet niet je volume ook aan te passen (wat zou anders het gevolg zijn). anders zakt de druk niet meer terug naar 0
 
 Klaar?
 Zet je initiële waarden weer terug.
@@ -376,8 +398,28 @@ Zet je initiële waarden weer terug.
 <!-- #endregion -->
 
 ```python tags=[]
-### YOUR CODE HERE ###
+BOX_SIZE_0 = 10                # Hoogte en lengte startvolume
+N = 40                         # Aantal deeltjes
+V_0 = 1                        # Startsnelheid van deeltjes
+RADIUS = 0.3                   # Straal van moleculen
+DT = 0.1 * RADIUS / V_0        # Tijdstap om geen botsing te missen
 
+particles = []
+pressures = np.zeros(100, dtype=float)
+times = np.linspace(1, 100, 100)
+
+create_particles(particles)
+for i in range(100):
+    take_time_step(particles)
+    pressures[i]= pressure
+    
+plt.figure()
+plt.xlabel('Time [step]')
+plt.ylabel('Pressure [a.u.]')
+
+plt.plot(times, pressures, '-r')
+
+plt.show()
 ```
 
 Een goedkoper alternatief bestaat uit het middelen van de druk over de tijd.
@@ -424,8 +466,17 @@ pressures = np.zeros(N_steps, dtype=float)
 times = np.linspace(1, N_steps, N_steps)
 
 create_particles(particles)
+for i in range(500):
+    take_time_step(particles)
+    pressures[i]= pressure
+print(pressures)    
+plt.figure()
+plt.xlabel('Time [step]')
+plt.ylabel('Pressure [a.u.]')
 
-### YOUR CODE HERE ###
+plt.plot(times, pressures, '-r')
+
+plt.show()
 
 ```
 
@@ -436,8 +487,12 @@ Met de middeling kun je beter zien wat de gemiddelde waarde voor de druk in dit 
 We kunnen de gevonden druk nu wel uitdrukken in SI-eenheden met behulp van de voorfactoren die we voor de constanten hebben gevonden, maar daar komt niet de 10 bar uit van de fietsband die we wilden modelleren. Verklaar waardoor dit komt.
 ```
 
-```{solution} ex-druktemp-7
-### YOUR CODE HERE ###
+
+
+```{solution}
+:label: ex-druktemp-7
+
+de simulatie gebruikt een 2D model in plaats van een 3D model hierdoor kom je niet uit op de 10 bar van de fietsband wat in 3d is
 ```
 
 
@@ -448,10 +503,24 @@ De techniek die we hierboven hebben toegepast wordt *exponentieel voortschrijden
 Leg op basis van de vormen die je ziet en de bijbehorende wiskunde uit dat dit een logische naamgeving is.
 ```
 
-```{solution} ex-druktemp-8
-### YOUR CODE HERE ###
+
+<!-- #region -->
+```{solution} 
+:label: ex-druktemp-8
 ```
 
+
+
+De naam **exponentieel voortschrijdend gemiddelde** volgt direct uit de recursierelatie $P_i = \alpha P + (1-\alpha)P_{i-1}$ en het verloop van de grafiek:
+
+* **Gemiddelde (genormeerde weging):** Door de recursierelatie herhaaldelijk uit te schrijven, ontstaat een gewogen som over alle voorgaande tijdstappen:
+  $$P_i = \sum_{k=0}^{\infty} \alpha(1-\alpha)^k P_{i-k}$$
+  Omdat de som van de weegfactoren een convergente meetkundige reeks vormt die gelijk is aan $1$ (vergelijking 4), blijft de netto schaal behouden en vormt $P_i$ een zuiver gewogen gemiddelde.
+* **Voortschrijdend:** De berekening loopt niet over een vast tijdsinterval, maar schuift bij elke tijdstap $i$ mee met de tijd: de nieuwste meting $P$ wordt met gewicht $\alpha$ toegevoegd, terwijl alle eerdere metingen één stap terugschuiven.
+* **Exponentieel (wiskundig en visueel):** De weegfactor van een meting van $k$ tijdstappen geleden schaalt met $(1-\alpha)^k = e^{k \ln(1-\alpha)}$ (voor $0 < \alpha < 1$). De invloed van oudere datapunten neemt dus **exponentieel af** in de tijd. In de grafiek is dit terug te zien aan de exponentieel dempende curve waarmee plotselinge pieken uitvlakken (vergelijkbaar met een eerste-orde laagdoorlaatfilter).
+*
+
+<!-- #endregion -->
 
 Om te voorspellen welke waarde de druk hier dan wel krijgt, moeten we de formule verder ontwikkelen. We hebben al gezien dat de druk ten gevolge van de stoot op de wand werd gegeven door:
 
@@ -479,7 +548,23 @@ Controleer of je uitkomst overeenkomt met de theorie en verifieer hiermee de cod
 ```
 
 ```python
-### YOUR CODE HERE ###
+N = len(particles)
+R = particles[0].R
+m = particles[0].m
+A_eff= (BOX_SIZE_0-2*R)**2
+
+# Bereken <v^2> over alle deeltjes (v^2 = vx^2 + vy^2)
+v_sq_mean = np.mean([np.dot(p.v, p.v) for p in particles])
+
+# Theoretische druk volgens vergelijking (7): <P> = (m * N / A) * (<v^2> / 2)
+P_theorie = (m * N / A_eff) * (v_sq_mean / 2)
+
+# Gemiddelde druk uit de simulatie (vanaf stap 100, zodat de opstartfase niet meetelt)
+P_simulatie = np.mean(pressures)
+
+print(f"Theoretische druk: {P_theorie:.5f}")
+print(f"Gesimuleerde druk: {P_simulatie:.5f}")
+print(f"Relatief verschil: {abs(P_theorie - P_simulatie) / P_theorie * 100:.2f}%")
 ```
 
 In [de formule voor de tweedimensionale druk](2d_pressure) kan je de structuur van de ideale gaswet herkennen. 
@@ -493,8 +578,15 @@ Herleid dezelfde formule af voor het driedimensionale geval. Laat zien welke rel
 
 ```{solution} ex-druktemp9b
 Geef hier de relatie tussen de constanten...
-### YOUR CODE HERE ###
+
 ```
+**3D-drukformule:**
+In een kubus met ribbe $L$ en volume $V = L^3$ geeft een wandbotsing $\Delta p_x = 2m|v_x|$ elke $\Delta t = \frac{2L}{|v_x|}$, dus $F_{1,x} = \frac{mv_x^2}{L}$. Over $N$ deeltjes en wandoppervlak $L^2$ geeft dit $\langle P \rangle = \frac{mN}{V}\langle v_x^2 \rangle$. Door isotropie in 3D ($\langle v_x^2 \rangle = \frac{1}{3}\langle v^2 \rangle$) volgt:
+$$\langle P \rangle = \frac{mN}{V} \frac{\langle v^2 \rangle}{3}$$
+
+**Relatie tussen de constanten:**
+Gelijkstellen van $PV = \frac{1}{3}Nm\langle v^2 \rangle$ aan de ideale gaswet $PV = Nk_BT = nRT$ koppelt de **Boltzmannconstante $k_B$** en **gasconstante $R$** aan de gemiddelde kinetische energie:
+$$k_B T = \frac{1}{3}m\langle v^2 \rangle = \frac{2}{3}\langle E_{\text{kin}} \rangle \quad \Longleftrightarrow \quad k_B = \frac{m\langle v^2 \rangle}{3T} \quad (\text{en } R = N_A k_B)$$
 
 
 ```{exercise}
@@ -519,7 +611,22 @@ Je ziet dat de druk een statistisch bepaalde grootheid is die met de tijd variee
 ```
 
 ```python
-### YOUR CODE HERE ###
+particles = []
+N_steps = 1500
+pressures = np.zeros(N_steps,dtype= float)
+create_particles(particles)
+
+for i in range(N_steps):
+    take_time_step(particles)
+    pressures[i]= pressure
+
+plt.figure 
+plt.hist(pressures, bins= 40, density= True)
+plt.axvline(np.mean(pressures))
+plt.ylabel('kansdichtheid')
+plt.xlabel('Pressure [a.u.]')
+plt.show()
+   
 ```
 
 ```python
