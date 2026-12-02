@@ -1,19 +1,3 @@
----
-jupyter:
-  jupytext:
-    cell_metadata_filter: tags,-all
-    custom_cell_magics: kql
-    text_representation:
-      extension: .md
-      format_name: markdown
-      format_version: '1.3'
-      jupytext_version: 1.11.2
-  kernelspec:
-    display_name: Python 3
-    language: python
-    name: python3
----
-
 # NB 3: Druk, temperatuur en energie
 
 ```{warning}
@@ -625,6 +609,9 @@ plt.hist(pressures, bins= 40, density= True)
 plt.axvline(np.mean(pressures))
 plt.ylabel('kansdichtheid')
 plt.xlabel('Pressure [a.u.]')
+
+plt.plot(times, pressures, '-r')
+
 plt.show()
    
 ```
