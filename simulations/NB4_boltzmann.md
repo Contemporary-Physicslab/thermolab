@@ -165,7 +165,12 @@ Maak een alternatieve vorm van de functie `create_particles` die alle deeltjes e
 def create_uniform_particles(particles):
     """ Leegmaken en opnieuw aanmaken van deeltjes met uniforme snelheid in lijst """
     particles.clear()
-    ### YOUR CODE HERE ###
+    for i in range(N):
+        vx =0
+        vy = V_0        
+        pos = np.random.uniform(-BOX_SIZE_0/2 + RADIUS, BOX_SIZE_0/2 - RADIUS, 2)
+        particles.append(ParticleClass(m=1.0, v=[vx, vy], r=pos, R=RADIUS))
+    
 ```
 
 
@@ -175,12 +180,40 @@ Creëer `N` deeltjes met deze functie en plot hiervan de kinetische energie in d
 ```
 
 ```python tags=["NB4_numsteps"]
-# Jouw antwoord
+# jouw antwoord
+def calculate_num_steps():
+    total_time = (2 * BOX_SIZE_0) / V_0
+    return int(total_time / DT)
 
-#def calculate_num_steps():
-#    return ...
+particles= []
+create_uniform_particles(particles)
 
-### YOUR CODE HERE ###
+num_steps = calculate_num_steps()
+
+# Lijsten om de totale kinetische energie per tijdstap op te slaan
+kin_x_list = []
+kin_y_list = []
+
+for i in range(num_steps):
+    # Bereken totale kinetische energie in x- en y-richting (E_k = 0.5 * m * v^2)
+    kin_x = sum(0.5 * p.m * p.v[0]**2 for p in particles)
+    kin_y = sum(0.5 * p.m * p.v[1]**2 for p in particles)
+    
+    kin_x_list.append(kin_x)
+    kin_y_list.append(kin_y)
+    
+    take_time_step(particles)
+
+# Plotten van de kinetische energie als functie van tijd
+t = np.arange(num_steps) * DT
+
+plt.figure()
+plt.plot(t, kin_x_list, label='Kinetische energie x-richting')
+plt.plot(t, kin_y_list, label='Kinetische energie y-richting')
+plt.xlabel('Tijd')
+plt.ylabel('Totale kinetische energie')
+plt.legend()
+plt.show()
 ```
 
 <!-- #region tags=[] -->
@@ -355,8 +388,7 @@ num_bins = 20
 tot_counts = np.zeros(num_bins, dtype=float)
 
 plt.figure()
-plt.xlabel('Speed')
-plt.ylabel('Count')
+
 
 create_uniform_particles(particles)
 
@@ -370,7 +402,27 @@ for i in range(5000):
 norm_counts = tot_counts / 20
 
 def maxwell2d(v,a):
-### YOUR CODE HERE ###
+    return a * v * np.exp((-1 * a * v**2)/2)
+
+bins_center = (bins[:-1] + bins[1:]) / 2
+popt, pcov = curve_fit(maxwell2d, bins_center, norm_counts)
+a_fit = popt[0]
+v_fit = np.linspace(0,max(bins), 200)
+plt.stairs(norm_counts, bins, fill='True', label='Simulated Data')
+plt.plot(v_fit, maxwell2d(v_fit, a_fit), 'r-', label='Maxwell-Boltzmann Fit')
+plt.xlabel('Speed')
+plt.ylabel('Probability Density')
+plt.legend()   
+```
+
+```python
+ 
+E_Tot = sum(p.kin_energy for p in particles)
+T = E_Tot / (N * 1.38e-23) 
+m_gemiddeld= sum(p.m for p in particles) / N  # Using Boltzmann constant in SI units
+T_fit = m_gemiddeld / (a_fit * 1.38e-23)  # Using Boltzmann constant in SI units
+print(f"Estimated Temperature: {T:.2e} K")
+print(f"Fit Temperature: {T_fit:.2e} K")
 ```
 
 ```{exercise}
@@ -390,5 +442,57 @@ We kunnen deze opdracht makkelijk uitbreiden door de deeltjes van verschillende 
 ```
 
 ```python tags=["NB4_excellent"]
+particles = []
+num_bins = 20
+tot_counts_heavy = np.zeros(num_bins, dtype=float)
+tot_counts_light = np.zeros(num_bins, dtype=float)
+
+
+def create_2_mass_particles(particles):
+    """ Leegmaken en opnieuw aanmaken van deeltjes met uniforme snelheid in lijst """
+    particles.clear()
+    for i in range(N):
+        if i < N // 2:
+            m = 4.0
+        else:
+            m = 1.0
+        vx =0
+        vy = V_0        
+        pos = np.random.uniform(-BOX_SIZE_0/2 + RADIUS, BOX_SIZE_0/2 - RADIUS, 2)
+        particles.append(ParticleClass(m=m, v=[vx, vy], r=pos, R=RADIUS))
+
+create_2_mass_particles(particles)
+for i in range(5000):
+    take_time_step(particles)
+    if i % 250 == 0:
+        speeds_heavy = [np.linalg.norm(p.v) for p in particles[:N//2]]  # Only consider the first half of the particles (mass 4.0)
+        speeds_light = [np.linalg.norm(p.v) for p in particles[N//2:]]  # Consider the second half of the particles (mass 1.0)
+        heavy_counts, bins = np.histogram(speeds_heavy, bins=num_bins, density='True', range=[0,3*V_0])
+        light_counts, _ = np.histogram(speeds_light, bins=num_bins, density='True', range=[0,3*V_0])
+        tot_counts_heavy += heavy_counts 
+        tot_counts_light += light_counts
+
+norm_counts_heavy = tot_counts_heavy / 20
+norm_counts_light = tot_counts_light / 20
+
+
+def maxwell2d(v,a):
+    return a * v * np.exp((-1 * a * v**2)/2)
+
+bins_center = (bins[:-1] + bins[1:]) / 2
+popt, pcov = curve_fit(maxwell2d, bins_center, norm_counts)
+a_fit = popt[0]
+v_fit = np.linspace(0,max(bins), 200)
+
+plt.figure()
+plt.stairs(norm_counts_heavy, bins, fill='True', label='Heavy Particles')
+plt.stairs(norm_counts_light, bins, fill='True', label='Light Particles')
+plt.plot(v_fit, maxwell2d(v_fit, a_fit), 'r-', label='Maxwell-Boltzmann Fit')
+plt.xlabel('Speed')
+plt.ylabel('Probability Density')
+plt.legend()   
+```
+
+```python
 
 ```
