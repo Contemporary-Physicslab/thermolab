@@ -239,7 +239,7 @@ Gebruik deze functie om een simulatie te maken waarin je de temperatuur als func
 ```
 <!-- #endregion -->
 
-```python
+```python tags=["NB3_check_const_temp"]
 # ruimte voor uitwerking
 
 particles = []
@@ -286,7 +286,7 @@ Hierbij is:
 - $p$ de impuls van het gasdeeltje
 
 In de laatste stap hebben we de afgeleide vervangen door het verschil over een tijdstap, omdat die informatie makkelijk uit onze simulatie te halen is.
-Om de druk op de wand te bepalen, moeten we dus de verandering van de impuls van de wand bepalen.
+Om de druk op de wand te bepalen, moeten we dus de verandering van de impuls van de wand te bepalen.
 In het Nederlands wordt de verandering van impuls ook wel 'stoot' genoemd.
 Onhandig is dat de Engelse term hiervoor 'impulse' is.
 
@@ -345,7 +345,7 @@ Wat zou je als verklaring hiervoor geven?
 
 <!-- #endregion -->
 
-```python
+```python tags=["NB3_plot_pres"]
 particles = []
 pressures = np.zeros(100, dtype=float)
 times = np.linspace(1, 100, 100)
@@ -471,12 +471,8 @@ Met de middeling kun je beter zien wat de gemiddelde waarde voor de druk in dit 
 We kunnen de gevonden druk nu wel uitdrukken in SI-eenheden met behulp van de voorfactoren die we voor de constanten hebben gevonden, maar daar komt niet de 10 bar uit van de fietsband die we wilden modelleren. Verklaar waardoor dit komt.
 ```
 
-
-
-```{solution}
-:label: ex-druktemp-7
-
-de simulatie gebruikt een 2D model in plaats van een 3D model hierdoor kom je niet uit op de 10 bar van de fietsband wat in 3d is
+```{solution} ex-druktemp-7
+De simulatie gebruikt een 2D-model in plaats van een 3D-model; hierdoor kom je niet uit op de 10 bar van de fietsband wat in 3D is.
 ```
 
 
@@ -487,14 +483,7 @@ De techniek die we hierboven hebben toegepast wordt *exponentieel voortschrijden
 Leg op basis van de vormen die je ziet en de bijbehorende wiskunde uit dat dit een logische naamgeving is.
 ```
 
-
-<!-- #region -->
-```{solution} 
-:label: ex-druktemp-8
-```
-
-
-
+```{solution} ex-druktemp-8
 De naam **exponentieel voortschrijdend gemiddelde** volgt direct uit de recursierelatie $P_i = \alpha P + (1-\alpha)P_{i-1}$ en het verloop van de grafiek:
 
 * **Gemiddelde (genormeerde weging):** Door de recursierelatie herhaaldelijk uit te schrijven, ontstaat een gewogen som over alle voorgaande tijdstappen:
@@ -502,9 +491,8 @@ De naam **exponentieel voortschrijdend gemiddelde** volgt direct uit de recursie
   Omdat de som van de weegfactoren een convergente meetkundige reeks vormt die gelijk is aan $1$ (vergelijking 4), blijft de netto schaal behouden en vormt $P_i$ een zuiver gewogen gemiddelde.
 * **Voortschrijdend:** De berekening loopt niet over een vast tijdsinterval, maar schuift bij elke tijdstap $i$ mee met de tijd: de nieuwste meting $P$ wordt met gewicht $\alpha$ toegevoegd, terwijl alle eerdere metingen één stap terugschuiven.
 * **Exponentieel (wiskundig en visueel):** De weegfactor van een meting van $k$ tijdstappen geleden schaalt met $(1-\alpha)^k = e^{k \ln(1-\alpha)}$ (voor $0 < \alpha < 1$). De invloed van oudere datapunten neemt dus **exponentieel af** in de tijd. In de grafiek is dit terug te zien aan de exponentieel dempende curve waarmee plotselinge pieken uitvlakken (vergelijkbaar met een eerste-orde laagdoorlaatfilter).
-*
+```
 
-<!-- #endregion -->
 
 Om te voorspellen welke waarde de druk hier dan wel krijgt, moeten we de formule verder ontwikkelen. We hebben al gezien dat de druk ten gevolge van de stoot op de wand werd gegeven door:
 
@@ -561,9 +549,6 @@ Herleid dezelfde formule af voor het driedimensionale geval. Laat zien welke rel
 
 
 ```{solution} ex-druktemp9b
-Geef hier de relatie tussen de constanten...
-
-```
 **3D-drukformule:**
 In een kubus met ribbe $L$ en volume $V = L^3$ geeft een wandbotsing $\Delta p_x = 2m|v_x|$ elke $\Delta t = \frac{2L}{|v_x|}$, dus $F_{1,x} = \frac{mv_x^2}{L}$. Over $N$ deeltjes en wandoppervlak $L^2$ geeft dit $\langle P \rangle = \frac{mN}{V}\langle v_x^2 \rangle$. Door isotropie in 3D ($\langle v_x^2 \rangle = \frac{1}{3}\langle v^2 \rangle$) volgt:
 $$\langle P \rangle = \frac{mN}{V} \frac{\langle v^2 \rangle}{3}$$
@@ -571,6 +556,7 @@ $$\langle P \rangle = \frac{mN}{V} \frac{\langle v^2 \rangle}{3}$$
 **Relatie tussen de constanten:**
 Gelijkstellen van $PV = \frac{1}{3}Nm\langle v^2 \rangle$ aan de ideale gaswet $PV = Nk_BT = nRT$ koppelt de **Boltzmannconstante $k_B$** en **gasconstante $R$** aan de gemiddelde kinetische energie:
 $$k_B T = \frac{1}{3}m\langle v^2 \rangle = \frac{2}{3}\langle E_{\text{kin}} \rangle \quad \Longleftrightarrow \quad k_B = \frac{m\langle v^2 \rangle}{3T} \quad (\text{en } R = N_A k_B)$$
+```
 
 
 ```{exercise}
@@ -588,6 +574,7 @@ Je ziet dat de druk een statistisch bepaalde grootheid is die met de tijd variee
 - Bepaal de breedte van de verdeling van drukwaardes met een eigen gekozen definitie.
 - Verhoog het aantal deeltjes met een factor twee en herhaal je berekening.
 - Schat hieruit de statistische variatie in de druk bij een volume met $10^{23}$ deeltjes.
+```
 
 
 ```python
@@ -604,13 +591,11 @@ for i in range(N_steps):
     take_time_step(particles)
     pressures[i]= pressure
 
-plt.figure 
+plt.figure()
 plt.hist(pressures, bins= 40, density= True)
 plt.axvline(np.mean(pressures))
 plt.ylabel('kansdichtheid')
 plt.xlabel('Pressure [a.u.]')
-
-plt.plot(times, pressures, '-r')
 
 plt.show()
    
