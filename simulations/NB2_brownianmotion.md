@@ -103,7 +103,7 @@ Bekijk de waarde van `DT`. Hoe zorgt deze waaarde ervoor dat het onwaarschijnlij
 
 Onze simulatie modelleert dus een klein systeem zonder rekening te houden met de kracht tussen de luchtmoleculen. Je zult zien dat we toch al behoorlijk wat van de processor vragen om deze berekeningen te doen. Om een meer realistische modelsimulatie te maken is daarom een serieuze uitdaging, die veel wiskunde en programmeerervaring vraagt. Op dit ogenblik wordt dit bijvoorbeeld gevraagd bij een van de eerste opdrachten van het vak 'Computational Physics' van de master Applied Physics. 
 
-```python editable=true slideshow={"slide_type": ""} tags=["NB2_init"]
+```python tags=["NB2_init"] editable=true slideshow={"slide_type": ""}
 BOX_SIZE_0 = 10  #m              # Hoogte en lengte startvolume
 N = 40        #n                 # Aantal deeltjes
 V_0 = 1      #m/v                  # Startsnelheid van deeltjes
@@ -173,7 +173,7 @@ Je hebt hiervoor al een voorbeeld van gezien, maar hieronder gebruiken we een an
 
 We maken gebruik van een truc die in veel simulaties wordt gebruikt: we maken gebruik van periodieke randvoorwaarden. In dit geval wil dit zeggen dat een deeltje dat botst met de wand aan de ene kant van het volume, aan de andere kant verschijnt met exact dezelfde snelheid. Op deze manier verandert de snelheid van een deeltje niet bij het botsen met de wand en blijven alle behoudswetten gelden. Die behoudswetten kunnen we straks goed controleren.
 
-```python editable=true slideshow={"slide_type": ""}
+```python editable=true slideshow={"slide_type": ""} tags=["NB2_init"]
 def box_collision(particle: ParticleClass):
     ''' botsing met wanden geeft periodieke randvoorwaarden '''
     for i in range(2):
@@ -203,11 +203,9 @@ omdat de altijd de gecombineerde de totale snelheid het zelfde is
 vx = np.random.uniform(-V_0, V_0)
         vy = np.random.choice([-1, 1]) * np.sqrt(V_0**2 - vx**2)         hierbij zijn ze alltijd onderdeel van elkaar en hierdoor is de totale snelheud gelijk
 en uniform wordt het uniform verdeeld
+```
 
-
-
-```python
-
+```python tags=["NB2_init"] editable=true slideshow={"slide_type": ""}
 def create_particles(particles):
     ''' Leegmaken en opnieuw aanmaken van deeltjes '''
     particles.clear
@@ -216,16 +214,7 @@ def create_particles(particles):
         vy = np.random.choice([-1, 1]) * np.sqrt(V_0**2 - vx**2)        
         pos = np.random.uniform(-BOX_SIZE_0/2 + RADIUS, BOX_SIZE_0/2 - RADIUS, 2)
         particles.append(ParticleClass(m=1.0, v=[vx, vy], r=pos, R=RADIUS))
-
-
 ```
-
-
-
-
-
-
-<!-- #region -->
 
 #### Controleren op onderlinge botsingen
 
@@ -240,7 +229,6 @@ Leg uit hoe er in onderstaande code wordt voorkomen dat de botsing tussen twee d
 ```{solution} ex-recap-6
 door j is i+1 wordt het paar niet 2 keer geteld en is i nooit gelijk aan j
 ```
-<!-- #endregion -->
 
 ```python editable=true slideshow={"slide_type": ""} tags=["NB2_init"]
 def handle_collisions(particles):
@@ -340,14 +328,13 @@ Om te controleren of onze code werkt passen we nu de code aan.
 Voeg aan de simulatie een regel toe die voor elke tijdstap bepaalt wat de totale kinetische energie is voor alle deeltjes en neem deze waarde op in een array die bij elke tijdstap met één element groeit in lengte. Maak vervolgens een plot van de totale kinetische energie als functie van de tijd gedurende een simulatie van 100 tijdstappen.
 ```
 
-```python
+```python tags=["NB2_ex7"]
 # plotten van kinetische energie als functie van tijd
 
 particles = []
 energy_tot = []
 create_particles(particles)
 for i in range(100):
-
     take_time_step(particles)
     # voeg de som van de kinetische energie in deze stap toe aan energy_tot 
     energy_tot.append(sum(p.kin_energy for p in particles))
@@ -368,14 +355,13 @@ Als je heel nauwkeurig naar de waarde voor de totale kinetische energie kijkt, d
 ```{solution} ex-recap-8
 Jouw antwoord hier...
 op heel 10^-16 dit zijn fouten binnen python
+```
 
 
 Voor simulaties waarbij de kans op botsingen heel groot is (richting vloeistof), is er een handige methode om de snelheid van je simulatie op te voeren.
 In onderstaande code wordt daar een voorbeeld van gegeven.
 
-
-```python
-
+```{code} python
 def handle_collisions(particles):
     ignore_list = []
     for i, p1 in enumerate(particles):
@@ -387,10 +373,7 @@ def handle_collisions(particles):
             if collide_detection(particles[i], particles[j]):
                 particle_collision(particles[i], particles[j])
                 ignore_list.append(p2)
-
-
 ```
-
 
 ```{exercise} Controleren van beperkingen 🌶 
 :label: ex-recap-10
@@ -433,9 +416,7 @@ In onderstaande testcode, gemaakt door Josh Sleijfer wordt een van die functies 
 Wat blijkt?
 Voor "kleine" vectoren is het sneller om geen gebruik te maken van Numpy maar voor grotere vectoren wel!
 
-
-```python
-
+```{code} python
 import numpy as np
 import time
 
@@ -468,6 +449,8 @@ print(f"Fully vectorized: Time taken for {repeats} dot products of length {L}: {
 
 ```
 
+
+
 ## Brownian motion
 
 Een van de bekendste voorbeelden van botsende deeltjes in de natuur is Brownian motion.
@@ -492,7 +475,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 ```
 
-```python
+```python tags=["NB2_init"]
 # Maken van de ParticleClass
 
 class ParticleClass:
@@ -819,7 +802,7 @@ Maar voor een histogram hebben we veel deeltjes nodig.
 ```
 
 
-```python editable=true slideshow={"slide_type": ""}
+```python tags=["NB2_brownian_distance_histogram"] editable=true slideshow={"slide_type": ""}
 N = 40
 N_nieuw = 361
 Box_size_1 = 10
